@@ -2,7 +2,9 @@ import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
 
 // Configure PDF.js worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+// Vite will automatically resolve this from node_modules
+import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 /**
  * Extract text from a Word document (.docx)
@@ -35,10 +37,29 @@ export const extractTextFromPDF = async (file) => {
       fullText += pageText + '\n\n';
     }
 
-    return fullText.trim();
+    const trimmedText = fullText.trim();
+
+    // Check if PDF contains any extractable text
+    if (!trimmedText || trimmedText.length === 0) {
+      throw new Error('PDF contains no extractable text. It may be a scanned image or an empty document.');
+    }
+
+    return trimmedText;
   } catch (error) {
     console.error('Error extracting text from PDF:', error);
-    throw new Error('Failed to extract text from PDF');
+
+    // Provide more specific error messages
+    if (error.message.includes('Invalid PDF structure')) {
+      throw new Error('Invalid PDF file. The file may be corrupted or not a valid PDF.');
+    } else if (error.message.includes('no extractable text')) {
+      throw error; // Re-throw our custom message
+    } else if (error.name === 'InvalidPDFException') {
+      throw new Error('Invalid or corrupted PDF file. Please try another file.');
+    } else if (error.message.includes('Password')) {
+      throw new Error('PDF is password protected. Please use an unprotected PDF.');
+    } else {
+      throw new Error(`Failed to extract text from PDF: ${error.message || 'Unknown error'}`);
+    }
   }
 };
 
