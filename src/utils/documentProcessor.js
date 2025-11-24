@@ -7,12 +7,13 @@ import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 /**
- * Extract text from a Word document (.docx)
+ * Extract HTML from a Word document (.docx)
  */
 export const extractTextFromWord = async (file) => {
   try {
     const arrayBuffer = await file.arrayBuffer();
-    const result = await mammoth.extractRawText({ arrayBuffer });
+    // Extract as HTML to preserve formatting
+    const result = await mammoth.convertToHtml({ arrayBuffer });
     return result.value;
   } catch (error) {
     console.error('Error extracting text from Word document:', error);
@@ -21,30 +22,39 @@ export const extractTextFromWord = async (file) => {
 };
 
 /**
- * Extract text from a PDF document
+ * Extract HTML from a PDF document
  */
 export const extractTextFromPDF = async (file) => {
   try {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
-    let fullText = '';
+    let htmlParagraphs = [];
 
     for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
       const page = await pdf.getPage(pageNum);
       const textContent = await page.getTextContent();
       const pageText = textContent.items.map(item => item.str).join(' ');
-      fullText += pageText + '\n\n';
+
+      if (pageText.trim()) {
+        // Split by line breaks and create paragraphs
+        const lines = pageText.split(/\n+/);
+        lines.forEach(line => {
+          if (line.trim()) {
+            htmlParagraphs.push(`<p>${line.trim()}</p>`);
+          }
+        });
+      }
     }
 
-    const trimmedText = fullText.trim();
+    const htmlContent = htmlParagraphs.join('');
 
     // Check if PDF contains any extractable text
-    if (!trimmedText || trimmedText.length === 0) {
+    if (!htmlContent || htmlContent.length === 0) {
       throw new Error('PDF contains no extractable text. It may be a scanned image or an empty document.');
     }
 
-    return trimmedText;
+    return htmlContent;
   } catch (error) {
     console.error('Error extracting text from PDF:', error);
 

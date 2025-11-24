@@ -154,6 +154,144 @@
   font-size: 0.9rem;
 }
 
+/* Rich Text Editor (Quill) */
+.editor-container-quill {
+  margin: 1rem 0;
+}
+
+.quill-editor {
+  background: white;
+  border-radius: 8px;
+}
+
+.quill-editor .ql-toolbar {
+  border: 2px solid #ddd;
+  border-bottom: 1px solid #ddd;
+  border-radius: 8px 8px 0 0;
+  background: #f8f9ff;
+  padding: 12px;
+}
+
+.quill-editor .ql-container {
+  border: 2px solid #ddd;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  font-size: 1rem;
+  font-family: 'Georgia', serif;
+  min-height: 400px;
+}
+
+.quill-editor .ql-editor {
+  min-height: 400px;
+  padding: 1.5rem;
+  line-height: 1.8;
+}
+
+.quill-editor .ql-editor.ql-blank::before {
+  color: #999;
+  font-style: italic;
+}
+
+.quill-editor .ql-toolbar button:hover,
+.quill-editor .ql-toolbar button:focus,
+.quill-editor .ql-toolbar button.ql-active {
+  color: #667eea;
+}
+
+.quill-editor .ql-toolbar button:hover .ql-stroke,
+.quill-editor .ql-toolbar button:focus .ql-stroke,
+.quill-editor .ql-toolbar button.ql-active .ql-stroke {
+  stroke: #667eea;
+}
+
+.quill-editor .ql-toolbar button:hover .ql-fill,
+.quill-editor .ql-toolbar button:focus .ql-fill,
+.quill-editor .ql-toolbar button.ql-active .ql-fill {
+  fill: #667eea;
+}
+
+.quill-editor .ql-container:focus-within {
+  border-color: #667eea;
+}
+
+/* Content HTML Display */
+.content-html {
+  font-family: 'Georgia', serif;
+  font-size: 12pt;
+  line-height: 1.8;
+  color: #333;
+}
+
+.content-html p {
+  margin: 0 0 1em 0;
+}
+
+.content-html h1,
+.content-html h2,
+.content-html h3,
+.content-html h4,
+.content-html h5,
+.content-html h6 {
+  margin: 1em 0 0.5em 0;
+  line-height: 1.3;
+}
+
+.content-html ul,
+.content-html ol {
+  margin: 0.5em 0;
+  padding-left: 2em;
+}
+
+.content-html li {
+  margin: 0.25em 0;
+}
+
+.content-html strong {
+  font-weight: bold;
+}
+
+.content-html em {
+  font-style: italic;
+}
+
+.content-html u {
+  text-decoration: underline;
+}
+
+.content-html a {
+  color: #667eea;
+  text-decoration: underline;
+}
+
+.content-html blockquote {
+  border-left: 4px solid #ddd;
+  padding-left: 1em;
+  margin: 1em 0;
+  color: #666;
+  font-style: italic;
+}
+
+.content-html code {
+  background: #f5f5f5;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 0.9em;
+}
+
+.content-html pre {
+  background: #f5f5f5;
+  padding: 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.content-html pre code {
+  background: none;
+  padding: 0;
+}
+
 /* Action Buttons */
 .action-buttons {
   display: flex;

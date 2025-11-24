@@ -10,27 +10,41 @@ const A4PageLayout = ({ content, mode = 'preview' }) => {
   const A4_WIDTH_MM = 210;
   const A4_HEIGHT_MM = 297;
 
-  // Split content into pages
-  const splitContentIntoPages = (text) => {
-    if (!text) return [''];
+  // Split HTML content into pages based on approximate height
+  const splitContentIntoPages = (htmlContent) => {
+    if (!htmlContent || htmlContent.trim() === '' || htmlContent === '<p><br></p>') {
+      return [''];
+    }
 
-    // Approximate characters per page (adjust based on your needs)
-    const CHARS_PER_PAGE = 2000;
+    // For now, we'll use a simple approach: split by HTML length
+    // In a production app, you might want more sophisticated pagination
+    const MAX_HTML_LENGTH = 3000; // Approximate HTML chars per page
+
+    if (htmlContent.length <= MAX_HTML_LENGTH) {
+      return [htmlContent];
+    }
+
+    // Simple splitting by paragraphs
     const pages = [];
-    let currentPage = '';
-    const paragraphs = text.split('\n');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlContent, 'text/html');
+    const elements = Array.from(doc.body.children);
 
-    for (const paragraph of paragraphs) {
-      if ((currentPage + paragraph).length > CHARS_PER_PAGE && currentPage.length > 0) {
-        pages.push(currentPage.trim());
-        currentPage = paragraph + '\n';
+    let currentPageHTML = '';
+
+    for (const element of elements) {
+      const elementHTML = element.outerHTML;
+
+      if ((currentPageHTML + elementHTML).length > MAX_HTML_LENGTH && currentPageHTML.length > 0) {
+        pages.push(currentPageHTML);
+        currentPageHTML = elementHTML;
       } else {
-        currentPage += paragraph + '\n';
+        currentPageHTML += elementHTML;
       }
     }
 
-    if (currentPage.trim()) {
-      pages.push(currentPage.trim());
+    if (currentPageHTML) {
+      pages.push(currentPageHTML);
     }
 
     return pages.length > 0 ? pages : [''];
@@ -119,7 +133,10 @@ const A4PageLayout = ({ content, mode = 'preview' }) => {
             {mode === 'print' && <div className="print-header-space"></div>}
 
             <div className="page-content">
-              <pre className="content-text">{pageContent}</pre>
+              <div
+                className="content-html"
+                dangerouslySetInnerHTML={{ __html: pageContent }}
+              />
             </div>
 
             {mode === 'print' && <div className="print-footer-space"></div>}
